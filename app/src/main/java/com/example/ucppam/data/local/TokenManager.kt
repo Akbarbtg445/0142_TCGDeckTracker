@@ -1,4 +1,4 @@
-package data.local
+package com.example.ucppam.data.local
 
 import android.content.Context
 import androidx.security.crypto.EncryptedSharedPreferences

@@ -27,10 +27,6 @@ class CardViewModel(private val repository: CardRepository) : ViewModel() {
     private val _uiState = MutableStateFlow(CardUiState())
     val uiState: StateFlow<CardUiState> = _uiState.asStateFlow()
 
-    init {
-        loadCards()
-    }
-
     fun loadCards() {
         val current = _uiState.value
         viewModelScope.launch {

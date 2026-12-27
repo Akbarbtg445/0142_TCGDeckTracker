@@ -8,8 +8,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ucppam.di.AppContainer
 import com.example.ucppam.ui.navigation.AppNavGraph
 import com.example.ucppam.ui.theme.UCPPAMTheme
-import com.example.ucppam.viewmodel.AuthViewModel
-import com.example.ucppam.viewmodel.CardViewModel
+import com.example.ucppam.viewmodel.*
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -25,9 +24,25 @@ class MainActivity : ComponentActivity() {
                 val cardViewModel: CardViewModel = viewModel(
                     factory = CardViewModel.provideFactory(appContainer.cardRepository)
                 )
+                val deckViewModel: DeckViewModel = viewModel(
+                    factory = DeckViewModel.provideFactory(appContainer.deckRepository)
+                )
+                val exportViewModel: ExportViewModel = viewModel(
+                    factory = ExportViewModel.provideFactory(
+                        appContainer.localDecklistStorage,
+                        appContainer.tokenManager
+                    )
+                )
+                val matchViewModel: MatchViewModel = viewModel(
+                    factory = MatchViewModel.provideFactory(appContainer.matchRepository)
+                )
+
                 AppNavGraph(
                     authViewModel = authViewModel,
-                    cardViewModel = cardViewModel
+                    cardViewModel = cardViewModel,
+                    deckViewModel = deckViewModel,
+                    exportViewModel = exportViewModel,
+                    matchViewModel = matchViewModel
                 )
             }
         }

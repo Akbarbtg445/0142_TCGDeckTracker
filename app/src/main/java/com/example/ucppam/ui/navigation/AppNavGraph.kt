@@ -16,13 +16,19 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.ucppam.ui.screens.auth.LoginScreen
 import com.example.ucppam.ui.screens.auth.RegisterScreen
+import com.example.ucppam.ui.screens.cards.CardCatalogScreen
+import com.example.ucppam.ui.screens.cards.CardDetailScreen
+import com.example.ucppam.ui.screens.cards.CardFormScreen
 import com.example.ucppam.ui.screens.profile.ProfileScreen
 import com.example.ucppam.viewmodel.AuthViewModel
+import com.example.ucppam.viewmodel.CardViewModel
 
 sealed class Screen(val route: String, val label: String, val icon: ImageVector) {
     data object Login : Screen("login", "Login", Icons.Default.Lock)
     data object Register : Screen("register", "Register", Icons.Default.PersonAdd)
     data object Cards : Screen("cards", "Katalog", Icons.Default.Style)
+    data object CardForm : Screen("card_form", "Form Kartu", Icons.Default.Add)
+    data object CardDetail : Screen("card_detail", "Detail Kartu", Icons.Default.Info)
     data object Decks : Screen("decks", "My Decks", Icons.Default.Layers)
     data object Exports : Screen("exports", "Decklist", Icons.Default.Image)
     data object Matches : Screen("matches", "Turnamen", Icons.Default.EmojiEvents)
@@ -30,9 +36,13 @@ sealed class Screen(val route: String, val label: String, val icon: ImageVector)
 }
 
 @Composable
-fun AppNavGraph(authViewModel: AuthViewModel) {
+fun AppNavGraph(
+    authViewModel: AuthViewModel,
+    cardViewModel: CardViewModel
+) {
     val navController = rememberNavController()
     val authState by authViewModel.uiState.collectAsState()
+    val cardState by cardViewModel.uiState.collectAsState()
 
     if (!authState.isLoggedIn) {
         NavHost(navController = navController, startDestination = Screen.Login.route) {
@@ -54,8 +64,8 @@ fun AppNavGraph(authViewModel: AuthViewModel) {
             }
         }
     } else {
-        // Role-Based UI (REQ-103): Admin fokus Katalog Master + Profil; Player akses penuh fitur kompetitif
-        val navItems = if (authState.userRole == "admin") {
+        val isAdmin = authState.userRole == "admin"
+        val navItems = if (isAdmin) {
             listOf(Screen.Cards, Screen.Profile)
         } else {
             listOf(Screen.Cards, Screen.Decks, Screen.Exports, Screen.Matches, Screen.Profile)
@@ -63,23 +73,26 @@ fun AppNavGraph(authViewModel: AuthViewModel) {
 
         val backStackEntry by navController.currentBackStackEntryAsState()
         val currentRoute = backStackEntry?.destination?.route ?: Screen.Cards.route
+        val showBottomBar = navItems.any { it.route == currentRoute }
 
         Scaffold(
             bottomBar = {
-                NavigationBar {
-                    navItems.forEach { screen ->
-                        NavigationBarItem(
-                            selected = currentRoute == screen.route,
-                            onClick = {
-                                navController.navigate(screen.route) {
-                                    popUpTo(Screen.Cards.route) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = { Icon(screen.icon, contentDescription = screen.label) },
-                            label = { Text(screen.label) }
-                        )
+                if (showBottomBar) {
+                    NavigationBar {
+                        navItems.forEach { screen ->
+                            NavigationBarItem(
+                                selected = currentRoute == screen.route,
+                                onClick = {
+                                    navController.navigate(screen.route) {
+                                        popUpTo(Screen.Cards.route) { saveState = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                },
+                                icon = { Icon(screen.icon, contentDescription = screen.label) },
+                                label = { Text(screen.label) }
+                            )
+                        }
                     }
                 }
             }
@@ -90,7 +103,66 @@ fun AppNavGraph(authViewModel: AuthViewModel) {
                 modifier = Modifier.padding(innerPadding)
             ) {
                 composable(Screen.Cards.route) {
-                    PlaceholderFeatureScreen("Katalog Kartu Pokémon TCG (Role: ${authState.userRole})")
+                    CardCatalogScreen(
+                        uiState = cardState,
+                        isAdmin = isAdmin,
+                        onSearchChange = { cardViewModel.onSearchQueryChange(it) },
+                        onSupertypeChange = { cardViewModel.onSupertypeChange(it) },
+                        onEnergyChange = { cardViewModel.onEnergyTypeChange(it) },
+                        onRefresh = { cardViewModel.loadCards() },
+                        onCardClick = { card ->
+                            cardViewModel.selectCard(card)
+                            navController.navigate(Screen.CardDetail.route)
+                        },
+                        onAddCardClick = {
+                            cardViewModel.selectCard(null)
+                            cardViewModel.clearMessages()
+                            navController.navigate(Screen.CardForm.route)
+                        },
+                        onEditCardClick = { card ->
+                            cardViewModel.selectCard(card)
+                            cardViewModel.clearMessages()
+                            navController.navigate(Screen.CardForm.route)
+                        },
+                        onDeleteCardClick = { cardId -> cardViewModel.deleteCard(cardId) }
+                    )
+                }
+                composable(Screen.CardForm.route) {
+                    CardFormScreen(
+                        uiState = cardState,
+                        cardToEdit = cardState.selectedCard,
+                        onSaveClick = { id, code, name, supertype, energy, set, rarity, imgUrl ->
+                            cardViewModel.saveCard(
+                                cardId = id,
+                                cardCode = code,
+                                name = name,
+                                supertype = supertype,
+                                energyType = energy,
+                                setName = set,
+                                rarity = rarity,
+                                imageUrl = imgUrl,
+                                onSuccessNavigateBack = { navController.popBackStack() }
+                            )
+                        },
+                        onNavigateBack = { navController.popBackStack() },
+                        onClearMessages = { cardViewModel.clearMessages() }
+                    )
+                }
+                composable(Screen.CardDetail.route) {
+                    CardDetailScreen(
+                        card = cardState.selectedCard,
+                        isAdmin = isAdmin,
+                        onNavigateBack = { navController.popBackStack() },
+                        onEditClick = { card ->
+                            cardViewModel.selectCard(card)
+                            navController.navigate(Screen.CardForm.route)
+                        },
+                        onDeleteClick = { cardId ->
+                            cardViewModel.deleteCard(cardId) {
+                                navController.popBackStack()
+                            }
+                        }
+                    )
                 }
                 composable(Screen.Decks.route) {
                     PlaceholderFeatureScreen("Manajemen Komposisi Deck (Player)")

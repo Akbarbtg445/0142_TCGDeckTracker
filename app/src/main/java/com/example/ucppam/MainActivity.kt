@@ -9,6 +9,7 @@ import com.example.ucppam.di.AppContainer
 import com.example.ucppam.ui.navigation.AppNavGraph
 import com.example.ucppam.ui.theme.UCPPAMTheme
 import com.example.ucppam.viewmodel.AuthViewModel
+import com.example.ucppam.viewmodel.CardViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -21,7 +22,13 @@ class MainActivity : ComponentActivity() {
                 val authViewModel: AuthViewModel = viewModel(
                     factory = AuthViewModel.provideFactory(appContainer.authRepository)
                 )
-                AppNavGraph(authViewModel = authViewModel)
+                val cardViewModel: CardViewModel = viewModel(
+                    factory = CardViewModel.provideFactory(appContainer.cardRepository)
+                )
+                AppNavGraph(
+                    authViewModel = authViewModel,
+                    cardViewModel = cardViewModel
+                )
             }
         }
     }

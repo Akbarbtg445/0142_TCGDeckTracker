@@ -1,51 +1,43 @@
 # 0142_TCGDeckTracker
 
-Aplikasi mobile Android berbasis **Jetpack Compose** dan arsitektur **MVVM** untuk manajemen katalog kartu Pokémon TCG, perakitan deck, ekspor decklist ke berkas gambar PNG lokal, serta pencatatan riwayat pertandingan turnamen.
+Aplikasi mobile Android berbasis Jetpack Compose dan arsitektur MVVM untuk manajemen katalog kartu Pokémon TCG, perakitan deck, ekspor decklist ke berkas gambar PNG lokal, serta pencatatan riwayat pertandingan turnamen.
 
-- **Nama:** M. Ridho Akbar
-- **NIM:** 20240140142
-- **Kelas:** C
-- **Mata Kuliah:** Pengembangan Aplikasi Mobile (TI502)
-- **Repositori API & Database:** [0142_API_TCGDeckTracker](https://github.com/Akbarbtg445/0142_API_TCGDeckTracker)
-
----
+* **Nama:** M. Ridho Akbar
+* **NIM:** 20240140142
+* **Kelas:** C
+* **Mata Kuliah:** Pengembangan Aplikasi Mobile (TI502)
+* **Repositori API & Database:** `0142_API_TCGDeckTracker`
 
 ## 1. Status Implementasi Fitur
-- [x] **Autentikasi & Otorisasi (JWT):** Register, Login, Auto-Refresh Token, Role-Based UI (`Admin` & `Player`)
+
+- [x] **Autentikasi & Otorisasi (JWT):** Register, Login, Auto-Refresh Token, Role-Based UI (Admin & Player)
 - [x] **Entitas 1 — Users (CRUDS):** Lihat profil, ubah username, cari pemain, hapus akun
-- [ ] **Entitas 2 — Cards (CRUDS):** Manajemen katalog kartu Pokémon TCG oleh Admin & pencarian/filter oleh Player *(Model & endpoint REST siap; tampilan masih placeholder)*
-- [ ] **Entitas 3 — Decks (CRUDS + Photo Picker):** Perakitan deck (maks. 60 kartu, maks. 4 salinan) & cover galeri lokal *(Model & endpoint REST siap; tampilan masih placeholder)*
-- [ ] **Entitas 4 — Match_History (CRUDS):** Pencatatan hasil pertandingan turnamen & kalkulasi Win Rate *(Model & endpoint REST siap; tampilan masih placeholder)*
-- [ ] **Local File Storage (CRUDS PNG):** Render decklist ke PNG via `MediaStore`, preview, rename, hapus, dan Share Sheet *(Direncanakan)*
+- [x] **Entitas 2 — Cards (CRUDS):** Manajemen katalog kartu Pokémon TCG oleh Admin & pencarian/filter oleh Player
+- [x] **Entitas 3 — Decks (CRUDS + Photo Picker):** Perakitan deck (maks. 60 kartu, maks. 4 salinan) & cover galeri lokal
+- [x] **Entitas 4 — Match_History (CRUDS):** Pencatatan hasil pertandingan turnamen & kalkulasi otomatis Win Rate
+- [x] **Local File Storage (CRUDS PNG):** Render decklist ke PNG via `MediaStore`, preview, rename, hapus, dan Share Sheet
 
----
+## 2. Progress Mingguan (Weekly Progress)
 
-## 2. Progress Mingguan (Pertemuan 9 – 16)
+Berikut adalah linimasa pengembangan proyek **TCG DeckTracker** yang direkonstruksi secara riil berdasarkan riwayat git commit (total **47 commit**, termasuk 3 merge commit `e52050f`, `02d9464`, dan `fc39669`):
 
-Linimasa pengembangan proyek berdasarkan tahapan perancangan dan riwayat `git commit`:
+### 📅 Minggu 1 (28 – 29 November 2026)
+* **Inisialisasi & Setup Lingkungan** ( `9a1ebdf`, `445c46b`, `b4545a6`, `9823a01` ): Konfigurasi izin internet di `AndroidManifest.xml`, pembaruan nama aplikasi, penambahan dependensi dan konfigurasi database Supabase, serta inisialisasi `README.md` proyek.
 
-### 📅 Pertemuan 9 – 10 (Fase Analisis & Perancangan Sistem)
-- **Perancangan Spesifikasi & Arsitektur:** Penyusunan dokumen *Software Requirement Specification* (SRS) TCG DeckTracker v1.0, perancangan ERD 4 entitas relasional (`Users`, `Cards`, `Decks`, `Match_History`), serta penetapan arsitektur MVVM dan kebijakan *Role-Based UI*.
+### 📅 Minggu 2 (6 Desember 2026)
+* **Penyimpanan Token & Struktur Proyek** ( `9e29d6a`, `b691ba3` ): Implementasi `TokenManager` terenkripsi berbasis `EncryptedSharedPreferences` untuk penyimpanan sesi JWT dan penyusunan struktur file proyek.
+* **Model Data (DTO) 4 Entitas Utama** ( `7d31741`, `00162db`, `bf660b4`, `0575580` ): Pembuatan DTO serializable untuk autentikasi dan entitas `Users`, master kartu `Cards`, rakitan deck `Decks`, serta riwayat pertandingan `Match_History`.
+* **Konfigurasi REST API & Auto-Refresh JWT** ( `a39eba9`, `45fce0a`, `e3c3206` ): Pembuatan interface endpoint autentikasi Supabase Auth, interface endpoint REST CRUDS untuk 4 entitas utama, serta konfigurasi `RetrofitClient` dan interceptor auto-refresh JWT.
+* **Repository Layer** ( `7fac854`, `5d6d06a`, `c173e96`, `7881555` ): Implementasi `AuthRepository` (login, register, CRUDS profil), `CardRepository` (CRUDS katalog kartu), `DeckRepository` (CRUDS rakitan deck), dan `MatchRepository` (CRUDS riwayat turnamen).
+* **Dependency Injection & ViewModel Autentikasi** ( `2ca0f8d`, `2457200`, `b62255a` ): Pembuatan `AppContainer` sebagai penyedia dependensi, `AuthViewModel` untuk manajemen state autentikasi dan profil, serta pembaruan penyesuaian proyek.
 
-### 📅 Pertemuan 11 — 28 November 2026 (Inisialisasi Proyek, Database Supabase & Fondasi Jaringan)
-- **Tahap 1 — Setup Repositori & Lingkungan Proyek (`<hash_commit>`):** Pembuatan repositori `0142_TCGDeckTracker` dan `0142_API_TCGDeckTracker`, konfigurasi `AndroidManifest.xml`, dependensi Gradle, serta integrasi `SUPABASE_URL` dan *publishable key* pada `BuildConfig`.
-- **Perancangan & Eksekusi Skema Database Supabase:** Pembuatan tabel relasional `users`, `cards`, `decks`, dan `match_history` di PostgreSQL beserta *trigger* autentikasi, aturan *Row Level Security* (RLS), dan *seed data* kartu awal.
-- **Tahap 2 — Penyimpanan Token Terenkripsi (`<hash_commit>`):** Implementasi `TokenManager` berbasis `EncryptedSharedPreferences` untuk menyimpan `access_token`, `refresh_token`, `user_id`, dan `role`.
-- **Tahap 3 — Model Data 4 Entitas Utama (`<hash_commit>`):** Definisi DTO serializable (`AuthModels`, `CardDto`, `DeckDto`, dan `MatchHistoryDto`).
-- **Tahap 4 — Konfigurasi REST API & JWT Interceptor (`<hash_commit>`):** Pembuatan `SupabaseAuthApi`, `SupabaseRestApi`, `RetrofitClient`, `SupabaseHeaderInterceptor`, dan `TokenAuthenticator` untuk pembaruan otomatis `access_token` menggunakan `refresh_token`.
+### 📅 Minggu 3 (17 Desember 2026)
+* **Antarmuka Autentikasi & Manajemen Profil** ( `f4d4f75`, `eaf82ee`, `66ced4f` ): Pembuatan halaman `Login` dengan validasi email/kata sandi, halaman `Register` pengguna baru, serta halaman profil (ubah username, cari pemain, dan hapus akun).
+* **Navigasi Berbasis Peran & Entry Point** ( `7149d92`, `44518bd`, `8ab6180` ): Integrasi rute halaman CRUDS dan peran pengguna di `AppNavGraph`, inisialisasi ViewModel pada `MainActivity`, serta pembaruan proyek.
 
-### 📅 Pertemuan 12 — 6 Desember 2026 (Logika Autentikasi & Manajemen Profil)
-- **Tahap 5 — Repository, DI Container & ViewModel Autentikasi (`<hash_commit>`):** Implementasi `AuthRepository`, `AppContainer`, dan `AuthViewModel` untuk proses login, registrasi, validasi email/kata sandi, serta operasi CRUDS entitas `Users` (lihat profil, ubah username, cari sesama pemain, dan hapus akun).
-
-### 📅 Pertemuan 13 — 17 Desember 2026 (Antarmuka Autentikasi, Profil & Role-Based Navigation)
-- **Tahap 6 — Halaman Autentikasi & Profil (`<hash_commit>`):** Pembuatan `LoginScreen`, `RegisterScreen`, dan `ProfileScreen` dengan validasi form input serta fitur penuh CRUDS entitas `Users` (lihat profil, ubah username, cari trainer terdaftar, logout, dan hapus akun).
-- **Tahap 7 — Navigasi Berbasis Peran & Entry Point (`<hash_commit>`):** Implementasi `AppNavGraph` menggunakan Navigation Compose yang memisahkan menu `Admin` (2 tab) dan `Player` (5 tab) dengan halaman *placeholder* untuk fitur lanjutan, serta inisialisasi `AuthViewModel` di `MainActivity`.
-
-### 📅 Pertemuan 14 (Target: CRUDS Katalog Kartu `Cards` & Perakitan `Decks`)
-- *(Target: Implementasi `CardRepository`, `CardViewModel`, `CardCatalogScreen`, `CardFormScreen` khusus Admin, `CardDetailScreen`, dilanjutkan `DeckRepository`, `DeckViewModel`, `DeckListScreen`, dan `DeckEditorScreen` dengan Android System Photo Picker)*
-
-### 📅 Pertemuan 15 (Target: Local File Storage PNG & CRUDS `Match_History`)
-- *(Target: Implementasi `LocalDecklistStorage` via `MediaStore`, `ExportViewModel`, `SavedDecklistsScreen`, serta `MatchRepository`, `MatchViewModel`, `MatchHistoryScreen`, dan `MatchFormScreen`)*
-
-### 📅 Pertemuan 16 (Target: Pengujian End-to-End & Finalisasi — Deadline 29 Desember 2026)
-- *(Target: Pengujian seluruh alur CRUDS dan auto-refresh token, perbaikan bug saat demo, verifikasi minimal 30 commit bertahap, serta penyelarasan akhir dengan dokumen SRS)*
+### 📅 Minggu 4 (27 Desember 2026)
+* **Modul Katalog Kartu (`Cards`)** ( `fd163d0`, `c669212`, `acc0706`, `188b9ff`, `1b27d27` ): Implementasi `CardViewModel` (pencarian dan filter), halaman katalog dengan kontrol akses Admin dan Player, form tambah/ubah kartu khusus Admin, halaman detail kartu Pokémon TCG, serta integrasi ke navigasi utama.
+* **Modul Perakitan Deck (`Decks` + Photo Picker)** ( `23e6634`, `4730629`, `52e51f7` ): Implementasi `DeckViewModel` dengan validasi maksimal 60 kartu dan 4 salinan, halaman daftar deck dengan fitur pencarian dan pemicu ekspor PNG, serta halaman perakitan deck dengan Android Photo Picker.
+* **Penyimpanan Lokal PNG Decklist (`MediaStore`)** ( `eeb760c`, `8c89edd`, `58f6f21`, `f56db67` ): Implementasi `LocalDecklistStorage` untuk ekspor dan kelola PNG via `MediaStore`, `ExportViewModel` untuk manajemen CRUDS berkas PNG lokal, serta halaman daftar decklist lokal dengan fitur Share Sheet.
+* **Modul Riwayat Turnamen (`Match_History`)** ( `8b55468`, `6cf4a14`, `f20bebb` ): Implementasi `MatchViewModel` dengan kalkulasi otomatis Win Rate, halaman riwayat pertandingan dan ringkasan Win Rate, serta form tambah/ubah catatan pertandingan.
+* **Integrasi Akhir DI, Navigasi & MainActivity** ( `5a2c9ae`, `a4f507e`, `cddba95` ): Pendaftaran seluruh repository dan local storage di `AppContainer`, penyambungan penuh seluruh halaman CRUDS dan peran pengguna di `AppNavGraph`, serta inisialisasi seluruh ViewModel pada `MainActivity`.

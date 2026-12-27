@@ -11,11 +11,11 @@ Aplikasi mobile Android berbasis **Jetpack Compose** dan arsitektur **MVVM** unt
 ---
 
 ## 1. Status Implementasi Fitur
-- [ ] **Autentikasi & Otorisasi (JWT):** Register, Login, Auto-Refresh Token, Role-Based UI (`Admin` & `Player`) *(Layer Repository & ViewModel selesai; antarmuka UI tahap berikutnya)*
-- [ ] **Entitas 1 — Users (CRUDS):** Lihat profil, ubah username, cari pemain, hapus akun *(Layer Repository & ViewModel selesai)*
-- [ ] **Entitas 2 — Cards (CRUDS):** Manajemen katalog kartu Pokémon TCG oleh Admin & pencarian/filter oleh Player *(Model & Endpoint REST siap)*
-- [ ] **Entitas 3 — Decks (CRUDS + Photo Picker):** Perakitan deck (maks. 60 kartu, maks. 4 salinan) & cover galeri lokal *(Model & Endpoint REST siap)*
-- [ ] **Entitas 4 — Match_History (CRUDS):** Pencatatan hasil pertandingan turnamen & kalkulasi Win Rate *(Model & Endpoint REST siap)*
+- [x] **Autentikasi & Otorisasi (JWT):** Register, Login, Auto-Refresh Token, Role-Based UI (`Admin` & `Player`)
+- [x] **Entitas 1 — Users (CRUDS):** Lihat profil, ubah username, cari pemain, hapus akun
+- [ ] **Entitas 2 — Cards (CRUDS):** Manajemen katalog kartu Pokémon TCG oleh Admin & pencarian/filter oleh Player *(Model & endpoint REST siap; tampilan masih placeholder)*
+- [ ] **Entitas 3 — Decks (CRUDS + Photo Picker):** Perakitan deck (maks. 60 kartu, maks. 4 salinan) & cover galeri lokal *(Model & endpoint REST siap; tampilan masih placeholder)*
+- [ ] **Entitas 4 — Match_History (CRUDS):** Pencatatan hasil pertandingan turnamen & kalkulasi Win Rate *(Model & endpoint REST siap; tampilan masih placeholder)*
 - [ ] **Local File Storage (CRUDS PNG):** Render decklist ke PNG via `MediaStore`, preview, rename, hapus, dan Share Sheet *(Direncanakan)*
 
 ---
@@ -34,18 +34,18 @@ Linimasa pengembangan proyek berdasarkan tahapan perancangan dan riwayat `git co
 - **Tahap 3 — Model Data 4 Entitas Utama (`<hash_commit>`):** Definisi DTO serializable (`AuthModels`, `CardDto`, `DeckDto`, dan `MatchHistoryDto`).
 - **Tahap 4 — Konfigurasi REST API & JWT Interceptor (`<hash_commit>`):** Pembuatan `SupabaseAuthApi`, `SupabaseRestApi`, `RetrofitClient`, `SupabaseHeaderInterceptor`, dan `TokenAuthenticator` untuk pembaruan otomatis `access_token` menggunakan `refresh_token`.
 
-### 📅 Pertemuan 12 — 6 Desember 2026 (Logika Autentikasi, Manajemen Profil & Persiapan UI)
+### 📅 Pertemuan 12 — 6 Desember 2026 (Logika Autentikasi & Manajemen Profil)
 - **Tahap 5 — Repository, DI Container & ViewModel Autentikasi (`<hash_commit>`):** Implementasi `AuthRepository`, `AppContainer`, dan `AuthViewModel` untuk proses login, registrasi, validasi email/kata sandi, serta operasi CRUDS entitas `Users` (lihat profil, ubah username, cari sesama pemain, dan hapus akun).
-- *(Target lanjutan Pertemuan 12 — Tahap 6 & 7: Pembuatan `LoginScreen`, `RegisterScreen`, `ProfileScreen`, serta navigasi berbasis peran di `AppNavGraph` dan `MainActivity`)*
 
-### 📅 Pertemuan 13 (Fitur CRUDS Katalog Kartu `Cards` — Admin & Player)
-- *(Target: Implementasi `CardRepository`, `CardViewModel`, `CardCatalogScreen`, `CardFormScreen` khusus Admin, dan `CardDetailScreen`)*
+### 📅 Pertemuan 13 — 17 Desember 2026 (Antarmuka Autentikasi, Profil & Role-Based Navigation)
+- **Tahap 6 — Halaman Autentikasi & Profil (`<hash_commit>`):** Pembuatan `LoginScreen`, `RegisterScreen`, dan `ProfileScreen` dengan validasi form input serta fitur penuh CRUDS entitas `Users` (lihat profil, ubah username, cari trainer terdaftar, logout, dan hapus akun).
+- **Tahap 7 — Navigasi Berbasis Peran & Entry Point (`<hash_commit>`):** Implementasi `AppNavGraph` menggunakan Navigation Compose yang memisahkan menu `Admin` (2 tab) dan `Player` (5 tab) dengan halaman *placeholder* untuk fitur lanjutan, serta inisialisasi `AuthViewModel` di `MainActivity`.
 
-### 📅 Pertemuan 14 (Fitur CRUDS Perakitan `Decks` & Android Photo Picker)
-- *(Target: Implementasi `DeckRepository`, `DeckViewModel`, `DeckListScreen`, dan `DeckEditorScreen` dengan validasi maksimal 60 kartu serta Android System Photo Picker)*
+### 📅 Pertemuan 14 (Target: CRUDS Katalog Kartu `Cards` & Perakitan `Decks`)
+- *(Target: Implementasi `CardRepository`, `CardViewModel`, `CardCatalogScreen`, `CardFormScreen` khusus Admin, `CardDetailScreen`, dilanjutkan `DeckRepository`, `DeckViewModel`, `DeckListScreen`, dan `DeckEditorScreen` dengan Android System Photo Picker)*
 
-### 📅 Pertemuan 15 (Local File Storage PNG & Fitur CRUDS `Match_History`)
-- *(Target: Implementasi `LocalDecklistStorage` via `MediaStore`, `SavedDecklistsScreen`, `MatchRepository`, `MatchViewModel`, `MatchHistoryScreen`, dan `MatchFormScreen`)*
+### 📅 Pertemuan 15 (Target: Local File Storage PNG & CRUDS `Match_History`)
+- *(Target: Implementasi `LocalDecklistStorage` via `MediaStore`, `ExportViewModel`, `SavedDecklistsScreen`, serta `MatchRepository`, `MatchViewModel`, `MatchHistoryScreen`, dan `MatchFormScreen`)*
 
-### 📅 Pertemuan 16 (Pengujian End-to-End & Finalisasi)
-- *(Target: Pengujian seluruh alur CRUDS dan auto-refresh token, penanganan error jaringan, serta penyelarasan akhir dengan dokumen SRS sebelum batas pengumpulan 29 Desember 2026)*
+### 📅 Pertemuan 16 (Target: Pengujian End-to-End & Finalisasi — Deadline 29 Desember 2026)
+- *(Target: Pengujian seluruh alur CRUDS dan auto-refresh token, perbaikan bug saat demo, verifikasi minimal 30 commit bertahap, serta penyelarasan akhir dengan dokumen SRS)*
